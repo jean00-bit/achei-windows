@@ -21,8 +21,10 @@ namespace Achei
         readonly FormsTimer debounce = new FormsTimer { Interval = 35 };
         readonly FormsTimer anim = new FormsTimer { Interval = 15 };
         readonly FormsTimer statusTimer = new FormsTimer { Interval = 1000 };
-        readonly FormsTimer outside = new FormsTimer { Interval = 30 };
+        readonly FormsTimer outside = new FormsTimer { Interval = 30 }; // reserva, se a escuta não puder ser ligada
         bool wasDown;
+        IntPtr hook;
+        Native.LowLevelMouseProc hookProc; // guardado para o coletor de memória não apagar
         public Func<Rectangle> BubbleRect;
         readonly Stopwatch animClock = new Stopwatch();
         static readonly CultureInfo PtBr = new CultureInfo("pt-BR");
@@ -132,7 +134,70 @@ namespace Achei
             animDir = 1; animClock.Restart(); anim.Start();
             statusTimer.Start();
             wasDown = Native.MouseButtonDown();
-            outside.Start();
+            if (!InstallHook()) outside.Start();
+        }
+
+        /// <summary>Liga a escuta de cliques do Windows: recebe todo clique, mesmo um toque rápido no touchpad.</summary>
+        bool InstallHook()
+        {
+            if (!Native.IsWindows) return false;
+            if (hook != IntPtr.Zero) return true;
+            try
+            {
+                if (hookProc == null) hookProc = HookCallback;
+                hook = Native.SetWindowsHookEx(14 /* WH_MOUSE_LL */, hookProc, Native.GetModuleHandle(null), 0);
+                if (hook == IntPtr.Zero) Log.Error(new Exception("Escuta de cliques indisponível (erro " + System.Runtime.InteropServices.Marshal.GetLastWin32Error() + "); usando reserva."));
+            }
+            catch (Exception ex) { Log.Error(ex); hook = IntPtr.Zero; }
+            return hook != IntPtr.Zero;
+        }
+
+        void RemoveHook()
+        {
+            if (hook == IntPtr.Zero) return;
+            try { Native.UnhookWindowsHookEx(hook); } catch { }
+            hook = IntPtr.Zero;
+        }
+
+        IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+        {
+            if (nCode >= 0)
+            {
+                int msg = wParam.ToInt32();
+                // botão esquerdo, direito, do meio ou laterais apertado
+                if (msg == 0x0201 || msg == 0x0204 || msg == 0x0207 || msg == 0x020B)
+                {
+                    try
+                    {
+                        var info = (Native.MSLLHOOKSTRUCT)System.Runtime.InteropServices.Marshal.PtrToStructure(lParam, typeof(Native.MSLLHOOKSTRUCT));
+                        var p = new Point(info.pt.x, info.pt.y);
+                        if (IsOutside(p)) BeginInvoke((Action)(() => { if (IsOutside(p)) HidePanel(); }));
+                    }
+                    catch { }
+                }
+            }
+            return Native.CallNextHookEx(hook, nCode, wParam, lParam);
+        }
+
+        bool IsOutside(Point p)
+        {
+            if (!open || modal != 0 || dragOut) return false;
+            int m = (int)(SearchView.M * scale);
+            var panel = new Rectangle(baseX + m, baseY + curOffset + m, pxW - 2 * m, pxH - 2 * m);
+            var bubble = BubbleRect != null ? BubbleRect() : Rectangle.Empty;
+            return !panel.Contains(p) && !bubble.Contains(p);
+        }
+
+        /// <summary>Se a janela abriu sem foco (só passando o mouse), pega o foco quando o mouse entra nela.</summary>
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            if (open && Native.IsWindows && Native.GetForegroundWindow() != Handle)
+            {
+                Activate();
+                Native.ForceForeground(Handle);
+                Focus();
+            }
         }
 
         /// <summary>
@@ -142,14 +207,7 @@ namespace Achei
         void OutsideTick(object s, EventArgs e)
         {
             bool down = Native.MouseButtonDown();
-            if (down && !wasDown && open && modal == 0 && !dragOut)
-            {
-                var p = Cursor.Position;
-                int m = (int)(SearchView.M * scale);
-                var panel = new Rectangle(baseX + m, baseY + curOffset + m, pxW - 2 * m, pxH - 2 * m);
-                var bubble = BubbleRect != null ? BubbleRect() : Rectangle.Empty;
-                if (!panel.Contains(p) && !bubble.Contains(p)) HidePanel();
-            }
+            if (down && !wasDown && IsOutside(Cursor.Position)) HidePanel();
             wasDown = down;
         }
 
@@ -158,6 +216,7 @@ namespace Achei
             if (!open) return;
             open = false;
             statusTimer.Stop(); debounce.Stop(); outside.Stop();
+            RemoveHook();
             if (cts != null) cts.Cancel();
             pressedRow = -1;
             animDir = -1; animClock.Restart(); anim.Start();
@@ -793,6 +852,7 @@ namespace Achei
         {
             if (disposing)
             {
+                RemoveHook();
                 debounce.Dispose(); anim.Dispose(); statusTimer.Dispose(); outside.Dispose();
                 if (baseLayer != null) baseLayer.Dispose();
                 v.Dispose();
