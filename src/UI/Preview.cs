@@ -35,27 +35,28 @@ namespace Achei
 
             // janela de busca com resultados
             var now = DateTime.Now;
+            // dados de exemplo genéricos (nenhum nome real)
             var items = new List<ResultItem>
             {
-                Item(@"C:\Users\Jean\Documents\Clientes\João Silva\Apólice Auto - João Silva 2025.pdf", now.AddHours(-2), "apolice joao", recent: true),
-                Item(@"C:\Users\Jean\Downloads\apolice_joao_silva_scan.pdf", now.AddDays(-1), "apolice joao"),
-                Item(@"C:\Users\Jean\Documents\Clientes\João Silva\Apólice Auto - João Silva 2024.pdf", now.AddDays(-300), "apolice joao"),
-                Item(@"C:\Users\Jean\Documents\Clientes\João Silva\Apólice Residencial João.docx", now.AddDays(-40), "apolice joao"),
-                Item(@"C:\Users\Jean\OneDrive\Zakar\Renovações\Planilha apólices João e Maria.xlsx", now.AddDays(-3), "apolice joao"),
-                Item(@"C:\Users\Jean\Documents\Clientes\João Silva", now.AddDays(-2), "apolice joao", dir: true),
-                Item(@"C:\Users\Jean\Desktop\Apolice Joao CNH.jpg", now.AddDays(-12), "apolice joao", fuzzy: true),
-                Item(@"C:\Users\Jean\Documents\Arquivo\2023\Apólice João Pereira 2023.pdf", now.AddDays(-500), "apolice joao"),
+                Item("Documentos/Contratos/Contrato de prestação de serviços 2025.pdf", now.AddHours(-2), "contrato", recent: true),
+                Item("Downloads/contrato_locacao_assinado.pdf", now.AddDays(-1), "contrato"),
+                Item("Documentos/Contratos/Modelo de contrato.docx", now.AddDays(-40), "contrato"),
+                Item("Documentos/Financeiro/Planilha de contratos ativos.xlsx", now.AddDays(-3), "contrato"),
+                Item("Documentos/Contratos", now.AddDays(-2), "contrato", dir: true),
+                Item("Área de Trabalho/Contrato social - empresa.pdf", now.AddDays(-12), "contrato"),
+                Item("Documentos/Arquivo/2024/Contrato fornecedor 2024.pdf", now.AddDays(-300), "contrato"),
+                Item("Imagens/Contatos/foto contrato assinado.jpg", now.AddDays(-20), "contrato"),
             };
             using (var v = new SearchView())
             {
-                v.Text = "apolice joao"; v.Caret = v.Text.Length; v.Items = items; v.Sel = 0; v.Hover = 2;
+                v.Text = "contrato"; v.Caret = v.Text.Length; v.Items = items; v.Sel = 0; v.Hover = 2;
                 v.Status = "248.512 itens · há 3 min";
                 RenderView(v, 1.5f, Path.Combine(dir, "janela_resultados.png"));
 
                 v.Text = ""; v.Caret = 0; v.Items = new List<ResultItem>(); v.Filter = 0;
                 RenderView(v, 1.5f, Path.Combine(dir, "janela_vazia.png"));
 
-                v.Text = "proposta bela vista"; v.Caret = v.Text.Length; v.Filter = 2; v.ScopeLabel = "Clientes"; v.ScopeIsFolder = true;
+                v.Text = "relatorio anual"; v.Caret = v.Text.Length; v.Filter = 2; v.ScopeLabel = "Clientes"; v.ScopeIsFolder = true;
                 v.Items = new List<ResultItem>();
                 RenderView(v, 1.25f, Path.Combine(dir, "janela_nada.png"));
             }

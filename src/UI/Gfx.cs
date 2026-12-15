@@ -264,12 +264,75 @@ namespace Achei
         /// <summary>Ícone do programa (sem sombra, preenchendo o quadro).</summary>
         public static Bitmap RenderAppIcon(int size)
         {
+            return RenderMatteIcon(size, 0);
+        }
+
+        /// <summary>Ícone antigo (esfera de vidro com lupa).</summary>
+        public static Bitmap RenderGlassIcon(int size)
+        {
             var bmp = NewCanvas(size, size);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.Clear(Color.Transparent);
                 float r = size * (size <= 24 ? 0.48f : 0.46f);
                 Orb(g, size / 2f, size / 2f, r, size <= 32 ? 0.35f : 0.15f, -1, false);
+            }
+            return bmp;
+        }
+    
+        // ---------- ícone fosco (tema Matte Black) ----------
+        static readonly Color MOrange = Color.FromArgb(255, 230, 142, 13);
+
+        /// <summary>
+        /// Ícone sólido e fosco. variant 0 = grafite com lupa laranja; 1 = círculo preto com aro laranja;
+        /// 2 = laranja com lupa preta.
+        /// </summary>
+        public static Bitmap RenderMatteIcon(int size, int variant)
+        {
+            var bmp = NewCanvas(size, size);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.Transparent);
+                Quality(g);
+                float s = size;
+                float pad = size <= 20 ? 0.5f : s * 0.04f;
+                var box = new RectangleF(pad, pad, s - 2 * pad, s - 2 * pad);
+                Color glyph;
+                if (variant == 1)
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(255, 18, 18, 18))) g.FillEllipse(b, box);
+                    float rw = Math.Max(1.2f, s * 0.055f);
+                    using (var pen = new Pen(MOrange, rw)) g.DrawEllipse(pen, RectangleF.Inflate(box, -rw / 2, -rw / 2));
+                    glyph = Color.FromArgb(255, 234, 234, 234);
+                }
+                else
+                {
+                    float rad = s * 0.23f;
+                    using (var path = Round(box, rad))
+                    {
+                        // opção A: preto fosco com transparência leve
+                        Color top = variant == 0 ? Color.FromArgb(214, 38, 38, 38) : Color.FromArgb(255, 236, 152, 32);
+                        Color bot = variant == 0 ? Color.FromArgb(228, 18, 18, 18) : Color.FromArgb(255, 214, 128, 8);
+                        using (var lg = new LinearGradientBrush(RectangleF.Inflate(box, 0, 1), top, bot, 90f)) g.FillPath(lg, path);
+                        if (size >= 24 && variant != 0) // opção A: sem borda
+                        {
+                            using (var pen = new Pen(variant == 0 ? Color.FromArgb(255, 58, 58, 58) : Color.FromArgb(120, 120, 60, 0), Math.Max(1f, s / 128f)))
+                                g.DrawPath(pen, path);
+                        }
+                    }
+                    glyph = variant == 0 ? MOrange : Color.FromArgb(255, 18, 18, 18);
+                }
+                if (variant == 0) return bmp; // opção A: só o bloco fosco, sem lupa
+                // lupa grossa e reta (legível até em 16 px)
+                float lw = Math.Max(1.7f, s * 0.085f), hw = Math.Max(2.2f, s * 0.115f);
+                float cx = s * 0.445f, cy = s * 0.445f, r = s * 0.195f;
+                using (var pen = new Pen(glyph, lw)) g.DrawEllipse(pen, cx - r, cy - r, 2 * r, 2 * r);
+                using (var pen = new Pen(glyph, hw))
+                {
+                    pen.StartCap = pen.EndCap = LineCap.Round;
+                    float k = 0.7071f;
+                    g.DrawLine(pen, cx + (r + lw * 0.3f) * k, cy + (r + lw * 0.3f) * k, s * 0.725f, s * 0.725f);
+                }
             }
             return bmp;
         }

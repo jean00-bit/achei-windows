@@ -1,4 +1,4 @@
-# Achei
+# <img src="docs/icone.png" width="40" align="top"> Achei
 
 Busca de arquivos rápida e leve para **Windows 10/11**, com uma bolinha de vidro flutuante
 e visual no tema **Omarchy Matte Black**.
@@ -28,7 +28,7 @@ e visual no tema **Omarchy Matte Black**.
 
 ## Instalar
 
-Baixe [`releases/Achei-2.1.2-instalador.zip`](releases/Achei-2.1.2-instalador.zip), extraia e rode
+Baixe [`releases/Achei-2.1.3-instalador.zip`](releases/Achei-2.1.3-instalador.zip), extraia e rode
 `AcheiSetup.exe`. Não precisa de administrador. Se o Windows avisar "O Windows protegeu o computador",
 clique em **Mais informações → Executar assim mesmo** (o instalador não tem assinatura digital paga).
 
