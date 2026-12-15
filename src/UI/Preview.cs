@@ -21,7 +21,7 @@ namespace Achei
                 {
                     g.Clear(bg);
                     float[] hov = { 0, 1, 0 };
-                    float[] spin = { -1, -1, 300 };
+                    float[] spin = { -1, -1, 45 };
                     for (int i = 0; i < 3; i++)
                         using (var b = Gfx.RenderBubble(2f, hov[i], spin[i]))
                             g.DrawImage(b, 30 + i * 165, 24, b.Width, b.Height);

@@ -247,7 +247,7 @@ namespace Achei
         }
 
         /// <summary>A bolinha pronta, no tamanho exato da tela (logical 66 px).</summary>
-        public const float BubbleLogical = 68f, BubbleRadius = 24f; // vidro com 48 px de diâmetro (a 100%)
+        public const float BubbleLogical = 68f, BubbleRadius = 24f; // bloco fosco de 48 px (a 100%)
 
         public static Bitmap RenderBubble(float scale, float hover, float spin)
         {
@@ -256,9 +256,38 @@ namespace Achei
             using (var g = Graphics.FromImage(bmp))
             {
                 g.Clear(Color.Transparent);
-                Orb(g, px / 2f, px / 2f - scale * 1.5f, BubbleRadius * scale, hover, spin, true, false);
+                Quality(g);
+                float size = 2 * BubbleRadius * scale;               // 48 px a 100%
+                var box = new RectangleF((px - size) / 2f, (px - size) / 2f - scale, size, size);
+                MatteBlock(g, box, hover, spin, scale);
             }
             return bmp;
+        }
+
+        /// <summary>
+        /// Bolinha flutuante = o mesmo bloco preto fosco do ícone (opção A), sem borda e com transparência leve.
+        /// Ao passar o mouse aparece um contorno laranja; ao indexar, o contorno pulsa.
+        /// </summary>
+        static void MatteBlock(Graphics g, RectangleF box, float hover, float spin, float scale)
+        {
+            float rad = box.Width * 0.23f;
+            Shadow(g, box, rad, 6 * scale, 2f * scale, 70);
+            using (var path = Round(box, rad))
+            {
+                Color top = Color.FromArgb((int)(214 + 20 * hover), 38 + (int)(10 * hover), 38 + (int)(10 * hover), 38 + (int)(10 * hover));
+                Color bot = Color.FromArgb((int)(228 + 15 * hover), 18, 18, 18);
+                using (var lg = new LinearGradientBrush(RectangleF.Inflate(box, 0, 1), top, bot, 90f)) g.FillPath(lg, path);
+                float ring = 0;
+                if (spin >= 0) ring = 0.45f + 0.45f * (float)Math.Sin(spin * Math.PI / 90.0); // pulso enquanto indexa
+                ring = Math.Max(ring, hover);
+                if (ring > 0.02f)
+                {
+                    float w = Math.Max(1.2f, 1.6f * scale);
+                    using (var p2 = Round(RectangleF.Inflate(box, -w / 2, -w / 2), rad - w / 2))
+                    using (var pen = new Pen(Color.FromArgb((int)(230 * ring), 230, 142, 13), w))
+                        g.DrawPath(pen, p2);
+                }
+            }
         }
 
         /// <summary>Ícone do programa (sem sombra, preenchendo o quadro).</summary>

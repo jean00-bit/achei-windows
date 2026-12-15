@@ -7,13 +7,13 @@ OutFile "out\AcheiSetup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Achei"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-BrandingText "Achei 2.1.4"
+BrandingText "Achei 2.1.5"
 
-VIProductVersion "2.1.4.0"
+VIProductVersion "2.1.5.0"
 VIAddVersionKey /LANG=1046 "ProductName" "Achei"
 VIAddVersionKey /LANG=1046 "FileDescription" "Instalador do Achei - busca de arquivos"
-VIAddVersionKey /LANG=1046 "FileVersion" "2.1.4"
-VIAddVersionKey /LANG=1046 "ProductVersion" "2.1.4"
+VIAddVersionKey /LANG=1046 "FileVersion" "2.1.5"
+VIAddVersionKey /LANG=1046 "ProductVersion" "2.1.5"
 VIAddVersionKey /LANG=1046 "CompanyName" "Zakar"
 VIAddVersionKey /LANG=1046 "LegalCopyright" "Jean - 2026"
 
@@ -59,7 +59,7 @@ Section "Achei (obrigatório)" SecMain
   DeleteRegValue HKCU "${RUNKEY}" "Achei"
   WriteRegStr HKCU "${UNINST}" "DisplayName" "Achei"
   WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\Achei.exe"
-  WriteRegStr HKCU "${UNINST}" "DisplayVersion" "2.1.4"
+  WriteRegStr HKCU "${UNINST}" "DisplayVersion" "2.1.5"
   WriteRegStr HKCU "${UNINST}" "Publisher" "Zakar"
   WriteRegStr HKCU "${UNINST}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINST}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
