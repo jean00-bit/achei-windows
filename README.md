@@ -1,19 +1,19 @@
 # <img src="docs/icone.png" width="40" align="top"> Achei
 
-Busca de arquivos rápida e leve para **Windows 10/11**, com uma bolinha de vidro flutuante
+Busca de arquivos rápida e leve para **Windows 10/11**, com um ícone flutuante preto fosco
 e visual no tema **Omarchy Matte Black**.
 
 ![Janela de busca](docs/janela.png)
 
 ## Como usar
 
-- **Passe o mouse na bolinha** de vidro (ou aperte **Ctrl+Alt+Espaço**) e digite parte do nome.
+- **Passe o mouse no ícone flutuante** (ou aperte **Ctrl+Alt+Espaço**) e digite parte do nome.
 - **Clique fora** da janela (ou aperte **Esc**) para fechar.
 - **Enter** abre o arquivo · **Ctrl+Enter** mostra na pasta · **Tab** troca o filtro.
 - **Arraste** um resultado direto para o WhatsApp, e-mail ou outra pasta.
-- Botão direito na bolinha: onde procurar (PC inteiro ou uma pasta), iniciar com o Windows, etc.
+- Botão direito no ícone flutuante: onde procurar (PC inteiro ou uma pasta), iniciar com o Windows, etc.
 
-![Bolinha flutuante](docs/bolinha.png)
+![Ícone flutuante: normal, mouse em cima e indexando](docs/bolinha.png)
 
 ## O que ele faz bem
 
@@ -39,7 +39,7 @@ Para remover: Configurações → Aplicativos → Achei.
 | Pasta | Conteúdo |
 |---|---|
 | `src/Engine` | índice, varredura de pastas, ranking, busca tolerante a erro, vigia de mudanças |
-| `src/UI` | bolinha de vidro, janela de busca, menus, ícones, tema |
+| `src/UI` | ícone flutuante, janela de busca, menus, ícones, tema |
 | `src/App` | início do programa, preferências, serviço do índice |
 | `res/` | ícone, manifesto (alta resolução), `Achei.exe.config` |
 | `installer.nsi` | instalador (NSIS) |
