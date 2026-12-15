@@ -1,0 +1,23 @@
+ACHEI 2.0 - busca rápida de arquivos para Windows 10/11
+=========================================================
+
+O que tem aqui
+  src/Engine   motor de busca (índice compacto, ranking, tolerância a erro, vigia de pastas)
+  src/UI       bolinha de vidro, janela de busca, menus, ícones
+  src/App      início do programa, preferências, serviço do índice
+  res/         ícone, manifesto (alta resolução) e Achei.exe.config
+  installer.nsi  script do instalador (NSIS)
+  test/        testes do motor e gerador de prévias
+
+Como gerar de novo
+  O Achei.exe é um programa .NET Framework 4.8 (já vem no Windows).
+  No Windows: abra o "Developer Command Prompt" do Visual Studio e rode
+    csc -target:winexe -out:Achei.exe -win32icon:res\Achei.ico -win32manifest:res\app.manifest ^
+        -resource:res\Achei.ico,Achei.ico -r:System.Windows.Forms.dll -r:System.Drawing.dll ^
+        src\Native.cs src\Engine\*.cs src\UI\*.cs src\App\*.cs
+  Depois copie res\Achei.exe.config para o lado do Achei.exe.
+  Instalador: instale o NSIS e rode "makensis installer.nsi" (espera os arquivos em out\app\).
+
+Onde o Achei guarda as coisas
+  %LOCALAPPDATA%\Programs\Achei   o programa
+  %LOCALAPPDATA%\Achei            índice (indice.bin), histórico, preferências (config.ini), erros.log

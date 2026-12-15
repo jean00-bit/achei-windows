@@ -1,0 +1,53 @@
+# Achei
+
+Busca de arquivos rápida e leve para **Windows 10/11**, com uma bolinha de vidro flutuante
+e visual no tema **Omarchy Matte Black**.
+
+![Janela de busca](docs/janela.png)
+
+## Como usar
+
+- **Passe o mouse na bolinha** de vidro (ou aperte **Ctrl+Alt+Espaço**) e digite parte do nome.
+- **Clique fora** da janela (ou aperte **Esc**) para fechar.
+- **Enter** abre o arquivo · **Ctrl+Enter** mostra na pasta · **Tab** troca o filtro.
+- **Arraste** um resultado direto para o WhatsApp, e-mail ou outra pasta.
+- Botão direito na bolinha: onde procurar (PC inteiro ou uma pasta), iniciar com o Windows, etc.
+
+![Bolinha flutuante](docs/bolinha.png)
+
+## O que ele faz bem
+
+- Acha **sem acento e fora de ordem** (`joao apolice` acha *Apólice - João Silva.pdf*).
+- Tolera **erro de digitação** (`aplice` acha *Apólice*).
+- Coloca no topo o que você **abre com frequência** e o que foi **modificado recentemente**.
+- Filtros: documentos, PDF, planilhas, imagens, pastas — ou digite `.pdf`.
+- Mostra os **ícones reais** dos arquivos (os mesmos do Explorer).
+- Índice compacto em memória, atualizado em segundo plano com prioridade baixa;
+  arquivos novos aparecem na hora (vigia de pastas).
+- Um único `Achei.exe` (~340 KB), sem instalar nada extra (.NET Framework 4.8 já vem no Windows).
+
+## Instalar
+
+Baixe [`releases/Achei-2.1.1-instalador.zip`](releases/Achei-2.1.1-instalador.zip), extraia e rode
+`AcheiSetup.exe`. Não precisa de administrador. Se o Windows avisar "O Windows protegeu o computador",
+clique em **Mais informações → Executar assim mesmo** (o instalador não tem assinatura digital paga).
+
+Para remover: Configurações → Aplicativos → Achei.
+
+## Estrutura do código
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/Engine` | índice, varredura de pastas, ranking, busca tolerante a erro, vigia de mudanças |
+| `src/UI` | bolinha de vidro, janela de busca, menus, ícones, tema |
+| `src/App` | início do programa, preferências, serviço do índice |
+| `res/` | ícone, manifesto (alta resolução), `Achei.exe.config` |
+| `installer.nsi` | instalador (NSIS) |
+| `test/` | testes do motor e gerador de prévias |
+
+Veja `LEIAME.txt` para compilar.
+
+## Dados no seu computador
+
+- `%LOCALAPPDATA%\Programs\Achei` — o programa
+- `%LOCALAPPDATA%\Achei` — índice, histórico, preferências e `erros.log`
