@@ -470,10 +470,24 @@ namespace Achei
             Redraw();
         }
 
+        /// <summary>Apaga o trecho selecionado (se houver). Retorna true se apagou.</summary>
+        bool DeleteSelection()
+        {
+            if (!v.HasSel) { v.SelAnchor = -1; return false; }
+            int a = v.SelStart, b = v.SelEnd;
+            v.Text = v.Text.Remove(a, b - a);
+            v.Caret = a;
+            v.SelAnchor = -1;
+            return true;
+        }
+
+        string SelectedText { get { return v.HasSel ? v.Text.Substring(v.SelStart, v.SelEnd - v.SelStart) : ""; } }
+
         void Insert(string s)
         {
-            if (v.SelAll) { v.Text = ""; v.Caret = 0; v.SelAll = false; }
-            if (v.Text.Length + s.Length > 200) return;
+            DeleteSelection();
+            if (v.Text.Length + s.Length > 200) s = s.Substring(0, Math.Max(0, 200 - v.Text.Length));
+            if (s.Length == 0) { Changed(); return; }
             v.Text = v.Text.Insert(Math.Min(v.Caret, v.Text.Length), s);
             v.Caret = Math.Min(v.Text.Length, v.Caret + s.Length);
             Changed();
@@ -481,13 +495,13 @@ namespace Achei
 
         void SetText(string s)
         {
-            v.Text = s; v.Caret = s.Length; v.SelAll = false;
+            v.Text = s; v.Caret = s.Length; v.SelAnchor = -1;
             Changed();
         }
 
         void Backspace()
         {
-            if (v.SelAll) { SetText(""); return; }
+            if (DeleteSelection()) { Changed(); return; }
             if (v.Caret <= 0) return;
             v.Text = v.Text.Remove(v.Caret - 1, 1);
             v.Caret--;
@@ -496,7 +510,7 @@ namespace Achei
 
         void DeleteForward()
         {
-            if (v.SelAll) { SetText(""); return; }
+            if (DeleteSelection()) { Changed(); return; }
             if (v.Caret >= v.Text.Length) return;
             v.Text = v.Text.Remove(v.Caret, 1);
             Changed();
@@ -504,13 +518,34 @@ namespace Achei
 
         void DeleteWordBack()
         {
-            if (v.SelAll) { SetText(""); return; }
-            int i = v.Caret;
-            while (i > 0 && v.Text[i - 1] == ' ') i--;
-            while (i > 0 && v.Text[i - 1] != ' ') i--;
+            if (DeleteSelection()) { Changed(); return; }
+            int i = WordLeft(v.Caret);
             v.Text = v.Text.Remove(i, v.Caret - i);
             v.Caret = i;
             Changed();
+        }
+
+        void DeleteWordForward()
+        {
+            if (DeleteSelection()) { Changed(); return; }
+            int i = WordRight(v.Caret);
+            v.Text = v.Text.Remove(v.Caret, i - v.Caret);
+            Changed();
+        }
+
+        int WordLeft(int i)
+        {
+            while (i > 0 && v.Text[i - 1] == ' ') i--;
+            while (i > 0 && v.Text[i - 1] != ' ') i--;
+            return i;
+        }
+
+        int WordRight(int i)
+        {
+            int n = v.Text.Length;
+            while (i < n && v.Text[i] != ' ') i++;
+            while (i < n && v.Text[i] == ' ') i++;
+            return i;
         }
 
         void Paste()
@@ -519,16 +554,52 @@ namespace Achei
             {
                 if (!Clipboard.ContainsText()) return;
                 string t = Clipboard.GetText().Replace("\r", " ").Replace("\n", " ").Replace("\t", " ").Trim();
-                if (t.Length > 0) Insert(t.Length > 200 ? t.Substring(0, 200) : t);
+                if (t.Length > 0) Insert(t);
             }
             catch { }
         }
 
-        void CaretTo(int pos)
+        void CopyText(bool cut)
         {
-            v.SelAll = false;
-            v.Caret = Math.Max(0, Math.Min(v.Text.Length, pos));
+            if (!v.HasSel) return;
+            try { Clipboard.SetText(SelectedText); } catch { }
+            if (cut && DeleteSelection()) Changed();
+        }
+
+        /// <summary>Move o cursor; com extend (Shift) aumenta/diminui a seleção.</summary>
+        void CaretTo(int pos, bool extend = false)
+        {
+            pos = Math.Max(0, Math.Min(v.Text.Length, pos));
+            if (extend) { if (v.SelAnchor < 0) v.SelAnchor = v.Caret; }
+            else v.SelAnchor = -1;
+            v.Caret = pos;
+            if (v.SelAnchor == v.Caret) v.SelAnchor = -1;
             v.CaretOn = true;
+            Redraw();
+        }
+
+        void CaretLeft(bool word, bool extend)
+        {
+            if (v.HasSel && !extend) { CaretTo(v.SelStart); return; }
+            CaretTo(word ? WordLeft(v.Caret) : v.Caret - 1, extend);
+        }
+
+        void CaretRight(bool word, bool extend)
+        {
+            if (v.HasSel && !extend) { CaretTo(v.SelEnd); return; }
+            CaretTo(word ? WordRight(v.Caret) : v.Caret + 1, extend);
+        }
+
+        void SelectWordAt(int i)
+        {
+            int n = v.Text.Length;
+            if (n == 0) return;
+            i = Math.Max(0, Math.Min(n, i));
+            int a = i, b = i;
+            if (a < n && v.Text[a] == ' ' && (a == 0 || v.Text[a - 1] == ' ')) { while (b < n && v.Text[b] == ' ') b++; while (a > 0 && v.Text[a - 1] == ' ') a--; }
+            else { while (a > 0 && v.Text[a - 1] != ' ') a--; while (b < n && v.Text[b] != ' ') b++; }
+            v.SelAnchor = a; v.Caret = b;
+            if (a == b) v.SelAnchor = -1;
             Redraw();
         }
 
@@ -744,19 +815,29 @@ namespace Achei
                     return true;
                 case Keys.Tab: SetFilter((v.Filter + 1) % n); return true;
                 case Keys.Shift | Keys.Tab: SetFilter((v.Filter + n - 1) % n); return true;
-                case Keys.Left: CaretTo(v.SelAll ? 0 : v.Caret - 1); return true;
-                case Keys.Right: CaretTo(v.SelAll ? v.Text.Length : v.Caret + 1); return true;
+                case Keys.Left: CaretLeft(false, false); return true;
+                case Keys.Right: CaretRight(false, false); return true;
+                case Keys.Control | Keys.Left: CaretLeft(true, false); return true;
+                case Keys.Control | Keys.Right: CaretRight(true, false); return true;
+                case Keys.Shift | Keys.Left: CaretLeft(false, true); return true;
+                case Keys.Shift | Keys.Right: CaretRight(false, true); return true;
+                case Keys.Control | Keys.Shift | Keys.Left: CaretLeft(true, true); return true;
+                case Keys.Control | Keys.Shift | Keys.Right: CaretRight(true, true); return true;
                 case Keys.Home: CaretTo(0); return true;
                 case Keys.End: CaretTo(v.Text.Length); return true;
+                case Keys.Shift | Keys.Home: CaretTo(0, true); return true;
+                case Keys.Shift | Keys.End: CaretTo(v.Text.Length, true); return true;
                 case Keys.Back: Backspace(); return true;
                 case Keys.Control | Keys.Back: DeleteWordBack(); return true;
                 case Keys.Delete: DeleteForward(); return true;
-                case Keys.Control | Keys.A: v.SelAll = v.Text.Length > 0; Redraw(); return true;
+                case Keys.Control | Keys.Delete: DeleteWordForward(); return true;
+                case Keys.Control | Keys.A: v.SelAll = true; v.CaretOn = true; Redraw(); return true;
                 case Keys.Control | Keys.V:
                 case Keys.Shift | Keys.Insert: Paste(); return true;
+                case Keys.Control | Keys.X: CopyText(true); return true;
                 case Keys.Control | Keys.C:
-                    if (v.SelAll && v.Text.Length > 0) { try { Clipboard.SetText(v.Text); } catch { } }
-                    else CopyFile(Selected);
+                    if (v.HasSel) CopyText(false);   // texto selecionado → copia o texto
+                    else CopyFile(Selected);         // nada selecionado → copia o arquivo da lista
                     return true;
                 case Keys.Control | Keys.Shift | Keys.C: CopyPath(Selected); return true;
                 case Keys.F5: core.Svc.Rescan(); Flash("Atualizando o índice…"); return true;
@@ -774,9 +855,19 @@ namespace Achei
 
         PointF L(MouseEventArgs e) { return new PointF(e.X / scale - SearchView.M, e.Y / scale - SearchView.M); }
 
+        bool selectingText;
+        DateTime lastDoubleClick;
+
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (selectingText && e.Button == MouseButtons.Left)
+            {
+                int idx = v.IndexAtX(L(e).X);
+                if (idx != v.Caret) { v.Caret = idx; Redraw(); }
+                Cursor = Cursors.IBeam;
+                return;
+            }
             if (pressedRow >= 0 && e.Button == MouseButtons.Left && !dragOut)
             {
                 int dx = e.X - pressPt.X, dy = e.Y - pressPt.Y;
@@ -814,7 +905,18 @@ namespace Achei
                 int c = v.ChipAt(p);
                 if (c >= 0) { SetFilter(c); return; }
                 if (v.ScopeRect.Contains(p)) { ShowScopeMenu(); return; }
-                if (v.InputRect.Contains(p)) CaretTo(v.Text.Length);
+                if (v.InputRect.Contains(p))
+                {
+                    int idx = v.IndexAtX(p.X);
+                    if (e.Clicks >= 2) { SelectWordAt(idx); lastDoubleClick = DateTime.Now; return; }
+                    if ((DateTime.Now - lastDoubleClick).TotalMilliseconds < SystemInformation.DoubleClickTime)
+                    { v.SelAll = true; Redraw(); lastDoubleClick = DateTime.MinValue; return; } // clique triplo = tudo
+                    if ((ModifierKeys & Keys.Shift) != 0) { CaretTo(idx, true); return; }
+                    v.SelAnchor = idx; v.Caret = idx; v.CaretOn = true;
+                    selectingText = true;
+                    Capture = true;
+                    Redraw();
+                }
             }
             else if (e.Button == MouseButtons.Right && r >= 0)
             {
@@ -828,6 +930,13 @@ namespace Achei
         {
             base.OnMouseUp(e);
             pressedRow = -1;
+            if (selectingText)
+            {
+                selectingText = false;
+                Capture = false;
+                if (v.SelAnchor == v.Caret) v.SelAnchor = -1;
+                Redraw();
+            }
         }
 
         protected override void OnMouseDoubleClick(MouseEventArgs e)

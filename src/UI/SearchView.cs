@@ -60,7 +60,35 @@ namespace Achei
         // estado
         public string Text = "";
         public int Caret;
-        public bool SelAll, CaretOn = true;
+        public bool CaretOn = true;
+        public int SelAnchor = -1;          // início da seleção (-1 = nada selecionado); o fim é o Caret
+        public float InputShift;            // quanto o texto rolou para a esquerda (texto longo)
+        public bool HasSel { get { return SelAnchor >= 0 && SelAnchor != Caret; } }
+        public int SelStart { get { return Math.Min(SelAnchor, Caret); } }
+        public int SelEnd { get { return Math.Max(SelAnchor, Caret); } }
+        public bool SelAll
+        {
+            get { return HasSel && SelStart == 0 && SelEnd == Text.Length; }
+            set { if (value && Text.Length > 0) { SelAnchor = 0; Caret = Text.Length; } else SelAnchor = -1; }
+        }
+
+        Graphics measureG;
+        /// <summary>Posição do cursor (índice no texto) mais perto de um ponto X lógico.</summary>
+        public int IndexAtX(float lx)
+        {
+            if (string.IsNullOrEmpty(Text)) return 0;
+            if (measureG == null) { measureG = Graphics.FromImage(new Bitmap(1, 1)); measureG.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; }
+            float target = lx - InputRect.X + InputShift;
+            if (target <= 0) return 0;
+            float prev = 0;
+            for (int i = 1; i <= Text.Length; i++)
+            {
+                float w = Measure(measureG, Text.Substring(0, i), fInput);
+                if (w >= target) return (target - prev) < (w - target) ? i - 1 : i;
+                prev = w;
+            }
+            return Text.Length;
+        }
         public int Filter;
         public string ScopeLabel = "PC inteiro";
         public bool ScopeIsFolder;
@@ -101,6 +129,7 @@ namespace Achei
             foreach (var f in new[] { fInput, fName, fNameBold, fSmall, fChip, fFoot, fBig, fTag }) f.Dispose();
             foreach (var b in new[] { bFg, bDim, bMuted, bFaint, bAccent }) b.Dispose();
             sf.Dispose();
+            if (measureG != null) measureG.Dispose();
         }
 
         float Measure(Graphics g, string s, Font f)
@@ -200,12 +229,17 @@ namespace Achei
             }
             else
             {
-                float full = Measure(g, Text, fInput);
                 float cx = Measure(g, Text.Substring(0, Math.Min(Caret, Text.Length)), fInput);
                 float shift = Math.Max(0, cx - (InputRect.Width - 6));
-                if (SelAll) using (var b = new SolidBrush(Theme.SelBg)) g.FillRectangle(b, InputRect.X - 2 - shift, ty - 3, full + 4, 26);
+                InputShift = shift;
+                if (HasSel)
+                {
+                    float x1 = Measure(g, Text.Substring(0, SelStart), fInput), x2 = Measure(g, Text.Substring(0, SelEnd), fInput);
+                    using (var b = new SolidBrush(Theme.Mix(Theme.Bg, Theme.Accent, 0.35f)))
+                        g.FillRectangle(b, InputRect.X + x1 - shift, ty - 3, x2 - x1, 26);
+                }
                 g.DrawString(Text, fInput, bFg, InputRect.X - shift, ty, sf);
-                if (CaretOn && !SelAll) DrawCaret(g, InputRect.X + cx - shift, ty);
+                if (CaretOn) DrawCaret(g, InputRect.X + cx - shift, ty);
             }
             g.Clip = clip;
         }

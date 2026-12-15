@@ -9,6 +9,7 @@ e visual no tema **Omarchy Matte Black**.
 
 - **Passe o mouse no ícone flutuante** (ou aperte **Ctrl+Alt+Espaço**) e digite parte do nome.
 - **Clique fora** da janela (ou aperte **Esc**) para fechar.
+- Selecione o texto da busca com o mouse (arrastar, duplo clique) ou **Shift+setas**; **Ctrl+C/X/V** copiam, recortam e colam.
 - **Enter** abre o arquivo · **Ctrl+Enter** mostra na pasta · **Tab** troca o filtro.
 - **Arraste** um resultado direto para o WhatsApp, e-mail ou outra pasta.
 - Botão direito no ícone flutuante: onde procurar (PC inteiro ou uma pasta), iniciar com o Windows, etc.
