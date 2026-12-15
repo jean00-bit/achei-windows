@@ -247,7 +247,7 @@ namespace Achei
         }
 
         /// <summary>A bolinha pronta, no tamanho exato da tela (logical 66 px).</summary>
-        public const float BubbleLogical = 66f, BubbleRadius = 23f;
+        public const float BubbleLogical = 68f, BubbleRadius = 24f; // vidro com 48 px de diâmetro (a 100%)
 
         public static Bitmap RenderBubble(float scale, float hover, float spin)
         {
