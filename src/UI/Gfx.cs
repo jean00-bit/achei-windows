@@ -351,7 +351,22 @@ namespace Achei
                     }
                     glyph = variant == 0 ? MOrange : Color.FromArgb(255, 18, 18, 18);
                 }
-                if (variant == 0) return bmp; // opção A: só o bloco fosco, sem lupa
+                if (variant == 0)
+                {
+                    // ícone de instalação/área de trabalho: bloco fosco + borda laranja + "A" branco pequeno
+                    float bw = Math.Max(1.3f, s * 0.045f);
+                    using (var p2 = Round(RectangleF.Inflate(box, -bw / 2, -bw / 2), s * 0.23f - bw / 2))
+                    using (var pen = new Pen(MOrange, bw)) g.DrawPath(pen, p2);
+                    using (var ff = new FontFamily("Segoe UI"))
+                    using (var gp = new GraphicsPath())
+                    {
+                        gp.AddString("A", ff, (int)FontStyle.Bold, s * (size >= 32 ? 0.34f : 0.50f), PointF.Empty, StringFormat.GenericTypographic);
+                        var bb = gp.GetBounds();
+                        using (var m = new Matrix()) { m.Translate((s - bb.Width) / 2f - bb.X, (s - bb.Height) / 2f - bb.Y); gp.Transform(m); }
+                        using (var b = new SolidBrush(Color.FromArgb(255, 240, 240, 240))) g.FillPath(b, gp);
+                    }
+                    return bmp;
+                }
                 // lupa grossa e reta (legível até em 16 px)
                 float lw = Math.Max(1.7f, s * 0.085f), hw = Math.Max(2.2f, s * 0.115f);
                 float cx = s * 0.445f, cy = s * 0.445f, r = s * 0.195f;
