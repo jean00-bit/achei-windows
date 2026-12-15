@@ -28,7 +28,7 @@ e visual no tema **Omarchy Matte Black**.
 
 ## Instalar
 
-Baixe [`releases/Achei-2.1.4-instalador.zip`](releases/Achei-2.1.4-instalador.zip), extraia e rode
+Baixe a versão mais recente em **[Releases](https://github.com/jean00-bit/achei/releases/latest)** (arquivo `Achei-…-instalador.zip` em *Assets*), extraia e rode
 `AcheiSetup.exe`. Não precisa de administrador. Se o Windows avisar "O Windows protegeu o computador",
 clique em **Mais informações → Executar assim mesmo** (o instalador não tem assinatura digital paga).
 
