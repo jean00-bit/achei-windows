@@ -313,7 +313,7 @@ namespace Achei
         static readonly Color MOrange = Color.FromArgb(255, 230, 142, 13);
 
         /// <summary>
-        /// Ícone sólido e fosco. variant 0 = grafite com lupa laranja; 1 = círculo preto com aro laranja;
+        /// Ícone sólido e fosco. variant 0 = grafite com "A" branco, sem borda; 1 = círculo preto com aro laranja;
         /// 2 = laranja com lupa preta.
         /// </summary>
         public static Bitmap RenderMatteIcon(int size, int variant)
@@ -353,10 +353,7 @@ namespace Achei
                 }
                 if (variant == 0)
                 {
-                    // ícone de instalação/área de trabalho: bloco fosco + borda laranja + "A" branco pequeno
-                    float bw = Math.Max(1.3f, s * 0.045f);
-                    using (var p2 = Round(RectangleF.Inflate(box, -bw / 2, -bw / 2), s * 0.23f - bw / 2))
-                    using (var pen = new Pen(MOrange, bw)) g.DrawPath(pen, p2);
+                    // ícone de instalação/área de trabalho: bloco fosco + "A" branco pequeno, sem borda
                     using (var ff = new FontFamily("Segoe UI"))
                     using (var gp = new GraphicsPath())
                     {
