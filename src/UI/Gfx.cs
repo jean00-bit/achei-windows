@@ -282,7 +282,7 @@ namespace Achei
                 ring = Math.Max(ring, hover);
                 if (ring > 0.02f)
                 {
-                    float w = Math.Max(1.2f, 1.6f * scale);
+                    float w = Math.Max(1f, 0.8f * scale); // contorno bem fino
                     using (var p2 = Round(RectangleF.Inflate(box, -w / 2, -w / 2), rad - w / 2))
                     using (var pen = new Pen(Color.FromArgb((int)(230 * ring), 230, 142, 13), w))
                         g.DrawPath(pen, p2);

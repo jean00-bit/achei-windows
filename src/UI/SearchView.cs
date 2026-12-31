@@ -181,7 +181,18 @@ namespace Achei
                 g.DrawLine(pen, 0, H - FooterH, W, H - FooterH);
             }
             // borda da janela ativa, como no Hyprland do Omarchy
-            using (var pen = new Pen(Theme.Accent, 2f)) g.DrawRectangle(pen, 1, 1, W - 2, H - 2);
+            // sempre 1 pixel real do monitor, em qualquer escala do Windows (100%, 125%, 150%...)
+            var c = new[] { new PointF(0, 0), new PointF(W, H) };
+            using (var mx = g.Transform) mx.TransformPoints(c);
+            int x0 = (int)Math.Round(c[0].X), y0 = (int)Math.Round(c[0].Y), x1 = (int)Math.Round(c[1].X), y1 = (int)Math.Round(c[1].Y);
+            g.ResetTransform();
+            using (var b = new SolidBrush(Theme.Accent))
+            {
+                g.FillRectangle(b, x0, y0, x1 - x0, 1);
+                g.FillRectangle(b, x0, y1 - 1, x1 - x0, 1);
+                g.FillRectangle(b, x0, y0, 1, y1 - y0);
+                g.FillRectangle(b, x1 - 1, y0, 1, y1 - y0);
+            }
             g.Restore(gs);
         }
 
